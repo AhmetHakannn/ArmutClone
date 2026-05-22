@@ -1,4 +1,4 @@
-# 🌟 YTH - Yıldız Teknik Hizmet (Armut.com Arketipi)
+# 🌟 YTH - Yıldız Teknik Hizmet 
 ### 🎓 T.C. Osmaniye Korkut Ata Üniversitesi - Yönetim Bilişim Sistemleri (YBS) Dönem Projesi
 **Geliştirici:** Ahmet Hakan Yıldız  
 **Akademik Statü:** Eğitim ve Simulasyon Amaçlı Geliştirilmiş Uçtan Uca Otomasyon Sistemi (*Ticari bir amaç barındırmamaktadır.*)
