@@ -1,0 +1,13 @@
+{
+    "profiles": {
+        "http": {
+            "commandName": "Project",
+            "dotnetRunMessages": true,
+            "launchBrowser": true,
+            "applicationUrl": "http://localhost:7001",
+            "environmentVariables": {
+                "ASNETCORE_ENVIRONMENT": "Development"
+            }
+        }
+    }
+}

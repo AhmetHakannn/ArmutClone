@@ -1,0 +1,117 @@
+﻿@page "/giris"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@using ArmutClone
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@inject GirisServisi GirisSrv
+
+<div class="login-wrapper d-flex align-items-center justify-content-center">
+    <div class="card border-0 shadow-lg p-4 bg-dark text-white rounded-4" style="width: 100%; max-width: 450px;">
+
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-light mb-1">Hesabına erişmek için giriş yap</h2>
+            <p class="text-muted small">Armut dünyasına hoş geldin usta</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(bilgiMesaji))
+        {
+            <div class="alert @(girisBasarili ? "alert-success" : "alert-danger") shadow-sm border-0 small py-2 text-center" role="alert">
+                <i class="bi @(girisBasarili ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill") me-2"></i>
+                @bilgiMesaji
+            </div>
+        }
+
+        <EditForm Model="loginData" OnValidSubmit="SistemeGirisYap">
+            <div class="mb-3">
+                <label class="form-label text-secondary small fw-bold">Email</label>
+                <input type="email" class="form-control bg-secondary border-0 text-white"
+                       @bind-value="loginData.Email" placeholder="Email adresini gir" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label text-secondary small fw-bold">Şifre</label>
+                <input type="password" class="form-control bg-secondary border-0 text-white"
+                       @bind-value="loginData.Sifre" placeholder="Şifreni gir" required />
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 fw-bold py-2 shadow border-0 btn-armut-green fs-5 mb-3">
+                <i class="bi bi-box-arrow-in-right me-2"></i> Giriş Yap
+            </button>
+        </EditForm>
+
+        <div class="text-center">
+            <span class="text-muted small">Henüz hesabın yok mu?</span> <a href="/kaydol" class="text-success text-decoration-none small fw-bold ms-1">Hemen Kaydol</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .login-wrapper {
+        min-height: 80vh;
+        background-color: #121212;
+        margin-top: -24px;
+        padding: 20px;
+    }
+
+    .bg-secondary {
+        background-color: #2b2b2b !important;
+    }
+
+    .btn-armut-green {
+        background-color: #198754 !important;
+    }
+</style>
+
+@code {
+    private LoginFields loginData = new LoginFields();
+    private string bilgiMesaji = string.Empty;
+    private bool girisBasarili = false;
+
+    private async Task SistemeGirisYap()
+    {
+        bilgiMesaji = string.Empty;
+        try
+        {
+            var response = await Http.PostAsJsonAsync("http://localhost:5001/api/Giris/login", loginData);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var sonuc = await response.Content.ReadFromJsonAsync<GirisResponse>();
+                girisBasarili = true;
+
+                // HAFIZA SERVİSİNE BİLGİLERİ YAZIYORUZ REİS!
+                if (sonuc != null)
+                {
+                    GirisSrv.GirişYap(sonuc.AdSoyad, sonuc.Email, sonuc.Rol);
+                }
+
+                bilgiMesaji = $"Giriş başarılı kral! Hoş geldin, {sonuc?.AdSoyad}.";
+                await Task.Delay(1500);
+
+                // Eğer Admin isen direkt panele, normal müşteriysen ana sayfaya fırlatıyoruz usta!
+                if (sonuc?.Rol == "Admin")
+                {
+                    Navigation.NavigateTo("/gelen-talepler");
+                }
+                else
+                {
+                    Navigation.NavigateTo("/");
+                }
+            }
+            else
+            {
+                girisBasarili = false;
+                bilgiMesaji = "E-posta veya şifre hatalı usta!";
+            }
+        }
+        catch (Exception ex)
+        {
+            girisBasarili = false;
+            bilgiMesaji = "Hata: " + ex.Message;
+        }
+    }
+
+    public class LoginFields { public string Email { get; set; } = string.Empty; public string Sifre { get; set; } = string.Empty; }
+    public class GirisResponse { public string Mesaj { get; set; } = string.Empty; public string AdSoyad { get; set; } = string.Empty; public string Email { get; set; } = string.Empty; public string Rol { get; set; } = string.Empty; }
+}

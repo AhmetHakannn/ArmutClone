@@ -1,0 +1,116 @@
+﻿@page "/kaydol"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-lg p-4 bg-dark text-white rounded-4">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-success"><i class="bi bi-person-plus-fill"></i> Kayıt Ol</h2>
+                    <p class="text-muted small">Sisteme yeni bir müşteri hesabı ekleyin usta.</p>
+                </div>
+
+                @if (!string.IsNullOrEmpty(hataMesaji))
+                {
+                    <div class="alert alert-danger small border-0 rounded-3 text-center" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i> @hataMesaji
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(basariMesaji))
+                {
+                    <div class="alert alert-success small border-0 rounded-3 text-center" role="alert">
+                        <i class="bi bi-check-circle-fill"></i> @basariMesaji
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label class="form-label text-secondary small fw-bold">Ad Soyad</label>
+                    <input type="text" class="form-control bg-secondary text-white border-0 py-2.5 rounded-3" placeholder="Örn: Yunus Emre" @bind="yeniKullanici.AdSoyad" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-secondary small fw-bold">E-Posta</label>
+                    <input type="email" class="form-control bg-secondary text-white border-0 py-2.5 rounded-3" placeholder="Örn: yunus@gmail.com" @bind="yeniKullanici.Email" />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-secondary small fw-bold">Şifre</label>
+                    <input type="password" class="form-control bg-secondary text-white border-0 py-2.5 rounded-3" placeholder="••••••" @bind="yeniKullanici.Sifre" />
+                </div>
+
+                <button class="btn btn-success w-100 py-2.5 fw-bold rounded-3 shadow-sm mb-3" @onclick="KayitOl">
+                    <i class="bi bi-check2-circle"></i> Kayıt Ol ve Başla
+                </button>
+
+                <div class="text-center small">
+                    <span class="text-muted">Zaten hesabın var mı?</span>
+                    <a href="/giris" class="text-success fw-bold text-decoration-none ms-1">Giriş Yap</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-dark {
+        background-color: #111111 !important;
+    }
+
+    .bg-secondary {
+        background-color: #1a1a1a !important;
+    }
+</style>
+
+@code {
+    // API'deki Kullanici modeliyle %100 uyuşan jilet gibi field yapısı usta
+    private KullaniciModel yeniKullanici = new KullaniciModel();
+    private string hataMesaji = "";
+    private string basariMesaji = "";
+
+    private async Task KayitOl()
+    {
+        hataMesaji = "";
+        basariMesaji = "";
+
+        if (string.IsNullOrEmpty(yeniKullanici.AdSoyad) || string.IsNullOrEmpty(yeniKullanici.Email) || string.IsNullOrEmpty(yeniKullanici.Sifre))
+        {
+            hataMesaji = "Lütfen tüm alanları doldur usta!";
+            return;
+        }
+
+        try
+        {
+            // Senin API'deki "api/Giris/kaydol" dükkanına veriyi mermi gibi fırlatıyoruz usta
+            var response = await Http.PostAsJsonAsync("http://localhost:5001/api/Giris/kaydol", yeniKullanici);
+
+            if (response.IsSuccessStatusCode)
+            {
+                basariMesaji = "Harika! Kayıt başarılı usta. Giriş ekranına uçuyorsun...";
+                StateHasChanged();
+                await Task.Delay(2000);
+                Navigation.NavigateTo("/giris");
+            }
+            else
+            {
+                // [object Object] hatasını kırmak için ham metni okuyoruz usta, maske düşecek!
+                var hamHata = await response.Content.ReadAsStringAsync();
+                hataMesaji = !string.IsNullOrEmpty(hamHata) ? hamHata : "Kayıt sırasında API arıza verdi usta!";
+            }
+        }
+        catch (Exception ex)
+        {
+            hataMesaji = "Bağlantı hatası usta: " + ex.Message;
+        }
+    }
+
+    public class KullaniciModel
+    {
+        public string AdSoyad { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Sifre { get; set; } = string.Empty;
+    }
+}

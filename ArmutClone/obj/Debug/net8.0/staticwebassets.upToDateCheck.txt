@@ -1,0 +1,10 @@
+wwwroot\app.css
+wwwroot\bootstrap\bootstrap.min.css
+wwwroot\bootstrap\bootstrap.min.css.map
+wwwroot\favicon.png
+wwwroot\images\nakliyat.jpg
+wwwroot\images\organizasyon.jpg
+wwwroot\images\ozelders.jpg
+wwwroot\images\tadilat.jpg
+wwwroot\images\tamir.jpg
+wwwroot\images\temizlik.jpg

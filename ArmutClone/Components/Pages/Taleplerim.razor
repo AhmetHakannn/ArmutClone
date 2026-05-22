@@ -1,0 +1,190 @@
+﻿@page "/taleplerim"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@inject GirisServisi GirisSrv
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-11">
+            <div class="card border-0 shadow-lg p-4 bg-dark text-white rounded-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="fw-bold text-warning"><i class="bi bi-list-stars"></i> Hizmet Taleplerim</h2>
+                        <p class="text-muted small mb-0">Oluşturduğun talepleri takip edebilir veya vazgeçtiysen iptal edebilirsin usta.</p>
+                    </div>
+                    <span class="badge bg-secondary px-3 py-2 rounded-pill small">
+                        <i class="bi bi-person-circle"></i> @GirisSrv.AdSoyad
+                    </span>
+                </div>
+
+                @if (musteriTalepleri == null)
+                {
+                    <div class="text-center my-5">
+                        <div class="spinner-border text-warning" role="status"></div>
+                        <p class="text-muted mt-2 small">Taleplerin SQL veritabanından çekiliyor, bekle usta...</p>
+                    </div>
+                }
+                else if (!musteriTalepleri.Any())
+                {
+                    <div class="alert alert-secondary text-center py-4 border-0 rounded-3" role="alert">
+                        <i class="bi bi-info-circle-fill fs-3 text-secondary d-block mb-2"></i>
+                        <span class="small fw-bold">Henüz aktif bir hizmet talebiniz bulunmuyor usta!</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle small">
+                            <thead>
+                                <tr class="text-secondary border-secondary">
+                                    <th>Talep No</th>
+                                    <th>Hizmet Bilgisi</th>
+                                    <th>Açıklamanız</th>
+                                    <th>Talep Tarihi</th>
+                                    <th class="text-center">Durum</th>
+                                    <th class="text-center">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var talep in musteriTalepleri)
+                                {
+                                    <tr>
+                                        <td class="fw-bold text-secondary">#@talep.Id</td>
+                                        <td>
+                                            <span class="fw-bold text-white d-block">@talep.HizmetIlan?.Baslik</span>
+                                            <small class="text-muted">@talep.HizmetIlan?.VerenKisiVeyaSirket</small>
+                                        </td>
+                                        <td class="text-wrap" style="max-width: 220px;">
+                                            @if (talep.DetayliAciklama.Contains("[ONAYLANDI]"))
+                                            {
+                                                @talep.DetayliAciklama.Replace("[ONAYLANDI]", "")
+                                            }
+                                            else
+                                            {
+                                                @talep.DetayliAciklama
+                                            }
+                                        </td>
+                                        <td class="text-muted">@talep.TalepTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td class="text-center">
+                                            @if (talep.DetayliAciklama.Contains("[ONAYLANDI]"))
+                                            {
+                                                <span class="badge bg-success-subtle text-success border border-success px-3 py-1.5 rounded-pill fw-bold">
+                                                    <i class="bi bi-check-circle-fill"></i> Teklif Verildi / Onaylandı
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning-subtle text-warning border border-warning px-3 py-1.5 rounded-pill fw-bold">
+                                                    <i class="bi bi-hourglass-split"></i> Beklemede
+                                                </span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @if (!talep.DetayliAciklama.Contains("[ONAYLANDI]"))
+                                            {
+                                                <button class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold custom-btn" @onclick="() => TalebiSilMesafe(talep.Id)">
+                                                    <i class="bi bi-trash3-fill"></i> Talebi İptal Et
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small fs-7">Onaylanan iş iptal edilemez</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-dark {
+        background-color: #111111 !important;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #1a1a1a !important;
+    }
+
+    .custom-btn {
+        font-size: 11px !important;
+        transition: all 0.2s;
+    }
+
+        .custom-btn:hover {
+            background-color: #dc3545 !important;
+            color: white !important;
+        }
+</style>
+
+@code {
+    private List<TalepFields>? musteriTalepleri;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!GirisSrv.GirişYaptıMı)
+        {
+            Navigation.NavigateTo("/giris");
+            return;
+        }
+        await TalepleriYukle();
+    }
+
+    private async Task TalepleriYukle()
+    {
+        try
+        {
+            musteriTalepleri = await Http.GetFromJsonAsync<List<TalepFields>>($"http://localhost:5001/api/Talepler/musteri/{GirisSrv.AdSoyad}");
+        }
+        catch (Exception ex)
+        {
+            musteriTalepleri = new List<TalepFields>();
+            System.Diagnostics.Debug.WriteLine("Talepler yükleme hatası usta: " + ex.Message);
+        }
+    }
+
+    // 🔥 DİNAMİK SİLME FONKSİYONU (SQL'DEN SİLİP EKRANI ANLIK YENİLER)
+    private async Task TalebiSilMesafe(int talepId)
+    {
+        try
+        {
+            // API'deki Delete metodumuza ID'yi fırlatıyoruz usta
+            var response = await Http.DeleteAsync($"http://localhost:5001/api/Talepler/{talepId}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                // SQL'den silinince ekranı yenilemek için listeyi tekrar çekiyoruz kral
+                await TalepleriYukle();
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("Talep silme hatası usta: " + ex.Message);
+        }
+    }
+
+    public class TalepFields
+    {
+        public int Id { get; set; }
+        public int HizmetIlanId { get; set; }
+        public string MusteriAdSoyad { get; set; } = string.Empty;
+        public string MusteriTelefon { get; set; } = string.Empty;
+        public string DetayliAciklama { get; set; } = string.Empty;
+        public DateTime TalepTarihi { get; set; }
+        public HizmetIlanFields? HizmetIlan { get; set; }
+    }
+
+    public class HizmetIlanFields
+    {
+        public string Baslik { get; set; } = string.Empty;
+        public string VerenKisiVeyaSirket { get; set; } = string.Empty;
+    }
+}

@@ -1,0 +1,179 @@
+﻿@page "/yardim"
+@rendermode InteractiveServer
+
+<div class="container mt-5 text-white">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-success"><i class="bi bi-question-circle-fill me-2"></i>Armut Clone Yardım Merkezi</h2>
+        <p class="text-muted">İlgili kategoriyi seçerek sıkça sorulan soruları ve sistem dokümantasyonunu dinamik olarak listeleyebilirsiniz.</p>
+    </div>
+
+    <div class="row g-4 mb-5 justify-content-center">
+        <div class="col-md-4" @onclick='() => KategoriSec("alanlar")' style="cursor: pointer;">
+            <div class="card h-100 bg-dark p-4 text-center rounded-3 shadow transition-all @(secilenKategori == "alanlar" ? "border-success-active" : "border-success-normal")">
+                <h5 class="fw-bold text-success mb-3">
+                    <i class="bi bi-person-search me-2"></i>Hizmet Alanlar İçin
+                </h5>
+                <p class="text-muted small">Müşteri hesapları, talep oluşturma süreçleri ve teklif yönetim mekanizmaları.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4" @onclick='() => KategoriSec("verenler")' style="cursor: pointer;">
+            <div class="card h-100 bg-dark p-4 text-center rounded-3 shadow transition-all @(secilenKategori == "verenler" ? "border-success-active" : "border-success-normal")">
+                <h5 class="fw-bold text-success mb-3">
+                    <i class="bi bi-briefcase me-2"></i>Hizmet Verenler İçin
+                </h5>
+                <p class="text-muted small">Uzman ve yüklenici profilleri, teklif iletimi ve sistem işleyiş prosedürleri.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4" @onclick='() => KategoriSec("rezervasyon")' style="cursor: pointer;">
+            <div class="card h-100 bg-dark p-4 text-center rounded-3 shadow transition-all @(secilenKategori == "rezervasyon" ? "border-success-active" : "border-success-normal")">
+                <h5 class="fw-bold text-success mb-3">
+                    <i class="bi bi-lightning-charge me-2"></i>Hemen Rezervasyon
+                </h5>
+                <p class="text-muted small">Ev temizliği ve acil teknik tamirat hizmetleri için hızlı rezervasyon modeli.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="border-top border-secondary pt-4 mb-5">
+        <h4 class="fw-bold text-start mb-4 text-success">
+            <i class="bi bi-funnel-fill me-2"></i>@KategoriBasligi Dokümanları
+        </h4>
+
+        <div class="row">
+            <div class="col-md-6 d-flex flex-column gap-4">
+                <div class="p-3 rounded-3 bg-dark-item shadow-sm">
+                    <h6 class="fw-bold text-warning border-bottom border-secondary pb-2"><i class="bi bi-info-circle me-1"></i> Genel Kurallar</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-3 mt-2">
+                        @foreach (var sss in AktifSorular.Where(x => x.AltBaslik == "Genel"))
+                        {
+                            <li>
+                                <strong class="text-white d-block small">@sss.Soru</strong>
+                                <span class="text-muted style-answer">@sss.Cevap</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-6 d-flex flex-column gap-4">
+                <div class="p-3 rounded-3 bg-dark-item shadow-sm">
+                    <h6 class="fw-bold text-warning border-bottom border-secondary pb-2"><i class="bi bi-shield-lock me-1"></i> Giriş, Şifre & Detaylar</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-3 mt-2">
+                        @foreach (var sss in AktifSorular.Where(x => x.AltBaslik == "Sistem"))
+                        {
+                            <li>
+                                <strong class="text-white d-block small">@sss.Soru</strong>
+                                <span class="text-muted style-answer">@sss.Cevap</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-dark {
+        background-color: #111111 !important;
+    }
+
+    .bg-dark-item {
+        background-color: #161b22 !important;
+    }
+
+    .border-success-normal {
+        border: 1px solid #252525 !important;
+    }
+
+    .border-success-active {
+        border: 2px solid #198754 !important;
+        background-color: #198754 !important;
+    }
+
+        .border-success-active h5, .border-success-active p {
+            color: white !important;
+        }
+
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+
+    .style-answer {
+        font-size: 13px;
+        display: block;
+        margin-top: 4px;
+        line-height: 1.4;
+    }
+</style>
+
+@code {
+    private string secilenKategori = "alanlar";
+    private string KategoriBasligi = "Hizmet Alanlar İçin";
+
+    private List<SssModel> AktifSorular = new();
+
+    private void KategoriSec(string katKey)
+    {
+        secilenKategori = katKey;
+
+        KategoriBasligi = katKey switch
+        {
+            "alanlar" => "Hizmet Alanlar İçin",
+            "verenler" => "Hizmet Verenler İçin",
+            "rezervasyon" => "Hemen Rezervasyon Modeli",
+            _ => "Yardım"
+        };
+
+        SorulariFiltrele();
+    }
+
+    protected override void OnInitialized()
+    {
+        SorulariFiltrele();
+    }
+
+    private void SorulariFiltrele()
+    {
+        // 🎯 METİNLER TAMAMEN RESMİ VE KURUMSAL DİLLE YENİDEN YAPILANDIRILDI
+        if (secilenKategori == "alanlar")
+        {
+            AktifSorular = new()
+            {
+                new SssModel { AltBaslik = "Genel", Soru = "Armut Clone platformu nasıl çalışmaktadır?", Cevap = "Kullanıcılar arama motoru üzerinden ihtiyaç duydukları hizmeti belirtir; sistemimiz ilgili kategorideki en uygun uzman ve yüklenici ilanlarını listeyerek teklif toplama sürecini başlatır." },
+                new SssModel { AltBaslik = "Genel", Soru = "Platform üzerinden hangi kategorilerde hizmet talebi oluşturulabilir?", Cevap = "Temizlik, Nakliyat, Tadilat, Tamir, Özel Ders ve Organizasyon ana kategorileri altındaki tüm alt hizmet gruplarından talep oluşturulabilmektedir." },
+                new SssModel { AltBaslik = "Genel", Soru = "Oluşturulan veri güvenliği ve süreç doğrulaması nasıl sağlanmaktadır?", Cevap = "Güvenli REST API tünelleri ve ilişkisel veritabanı mimarisi sayesinde oluşturulan her talep, veri kaybı olmaksızın kayıt altına alınmaktadır." },
+                new SssModel { AltBaslik = "Sistem", Soru = "Kullanıcı hesabına giriş işlemi nasıl gerçekleştirilir?", Cevap = "Sağ üst panelde yer alan 'Giriş Yap' butonu aracılığıyla, sistemde tanımlı e-posta ve şifre bilgileri girilerek Blazor mimarisi üzerinden güvenli oturum açılabilmektedir." },
+                new SssModel { AltBaslik = "Sistem", Soru = "Hizmet talebi oluşturabilmek için sisteme kayıt olmak zorunlu mudur?", Cevap = "Hayır, kullanıcı deneyimini optimize etmek amacıyla ziyaretçi (Guest) modu entegre edilmiştir. Kullanıcılar üyelik şartı aranmaksızın ad, soyad ve iletişim bilgileriyle anlık talep iletebilmektedir." }
+            };
+        }
+        else if (secilenKategori == "verenler")
+        {
+            AktifSorular = new()
+            {
+                new SssModel { AltBaslik = "Genel", Soru = "Sistemde nasıl Hizmet Veren (Uzman) profili oluşturulabilir?", Cevap = "Sisteme kayıt olunduktan sonra profil ayarlarından kullanıcı rolünün 'Hizmet Veren' olarak güncellenmesiyle birlikte ilan havuzunda listelenme süreci başlamaktadır." },
+                new SssModel { AltBaslik = "Genel", Soru = "Müşteriler tarafından iletilen taleplere nasıl teklif verilir?", Cevap = "Müşterilerin oluşturduğu güncel talepler ilgili panellere asenkron olarak düşmektedir; uzmanlar detayları inceleyerek fiyat tekliflerini bu paneller üzerinden iletebilmektedir." },
+                new SssModel { AltBaslik = "Sistem", Soru = "Profil ve lokasyon bilgileri nasıl güncellenmektedir?", Cevap = "Kullanıcılar 'Hesabım' sayfasına erişim sağlayarak veritabanında yer alan Şehir, İlçe ve Şirket Unvanı alanlarını anlık olarak güncelleyebilmektedir." },
+                new SssModel { AltBaslik = "Sistem", Soru = "Teklif iletim süreçlerinde herhangi bir hizmet bedeli bulunmakta mıdır?", Cevap = "Geliştirilen bu platform açık kaynak kodlu bir proje klonu olup, yürütülen işlemler ve teklif süreçleri tamamen ücretsiz olarak simüle edilmektedir." }
+            };
+        }
+        else if (secilenKategori == "rezervasyon")
+        {
+            AktifSorular = new()
+            {
+                new SssModel { AltBaslik = "Genel", Soru = "Hemen Rezervasyon modeli hangi prensiple çalışmaktadır?", Cevap = "Rutin ev temizliği veya acil teknik tesisat arızaları gibi durumlarda, teklif toplama sürecini beklemeden doğrudan takvim üzerinden uygun gün seçilerek hızlı rezervasyon kaydı oluşturulabilmektedir." },
+                new SssModel { AltBaslik = "Genel", Soru = "Oluşturulan rezervasyonların iptal ve revize şartları nelerdir?", Cevap = "Oluşturulmuş olan aktif rezervasyon kayıtları, hizmet başlangıç saatinden belirli bir süre öncesine kadar kullanıcı paneli üzerinden tek tıkla iptal edilebilmekte veya güncellenebilmektedir." },
+                new SssModel { AltBaslik = "Sistem", Soru = "Rezervasyon verileri ilişkisel veritabanında hangi tabloda saklanmaktadır?", Cevap = "Hızlı rezervasyon talepleri veritabanındaki dbo.Talepler tablosuna doğrudan mühürlenmekte ve işlem zaman damgasıyla birlikte kalıcı olarak depolanmaktadır." }
+            };
+        }
+    }
+
+    public class SssModel
+    {
+        public string AltBaslik { get; set; } = string.Empty;
+        public string Soru { get; set; } = string.Empty;
+        public string Cevap { get; set; } = string.Empty;
+    }
+}

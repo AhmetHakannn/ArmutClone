@@ -1,0 +1,186 @@
+﻿@using ArmutClone
+@inject GirisServisi GirisSrv
+@inject NavigationManager Navigation
+@implements IDisposable
+@rendermode InteractiveServer
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary px-4 py-3 position-relative">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold fs-3 text-success d-flex align-items-center" href="/">
+            <div class="d-flex flex-column align-items-start lh-1">
+                <div>
+                    <i class="bi bi-star-fill me-1 text-warning"></i><span class="text-white fw-bold">YTH</span>
+                </div>
+                <span class="text-muted d-block mt-1" style="font-size: 10px; letter-spacing: 1px; font-weight: normal; font-family: 'Courier New', Courier, monospace;">
+                    by AHMET HAKAN YILDIZ
+                </span>
+            </div>
+        </a>
+
+        <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-3">
+                <li class="nav-item dropdown-parent">
+                    <span class="nav-link text-light fw-semibold cursor-pointer" @onclick='() => AltMenuTetikle("tadilat")'>
+                        Tadilat <i class="bi bi-chevron-down small fs-7"></i>
+                    </span>
+                    @if (aktifMenu == "tadilat")
+                    {
+                        <ul class="nav-dropdown-menu list-unstyled shadow-lg">
+                            <li>
+                                <NavLink class="text-decoration-none text-light d-block w-100" href="/ilanlar/6" @onclick="MenuyuKapat">
+                                    <i class="bi bi-search me-2"></i> Boya Badana Ustası
+                                </NavLink>
+                            </li>
+                            <li>
+                                <NavLink class="text-decoration-none text-light d-block w-100" href="/ilanlar/6" @onclick="MenuyuKapat">
+                                    <i class="bi bi-search me-2"></i> Mutfak Dolabı Yapımı
+                                </NavLink>
+                            </li>
+                        </ul>
+                    }
+                </li>
+
+                <li class="nav-item dropdown-parent">
+                    <span class="nav-link text-light fw-semibold cursor-pointer" @onclick='() => AltMenuTetikle("nakliyat")'>
+                        Nakliyat <i class="bi bi-chevron-down small fs-7"></i>
+                    </span>
+                    @if (aktifMenu == "nakliyat")
+                    {
+                        <ul class="nav-dropdown-menu list-unstyled shadow-lg">
+                            <li>
+                                <NavLink class="text-decoration-none text-light d-block w-100" href="/ilanlar/5" @onclick="MenuyuKapat">
+                                    <i class="bi bi-search me-2"></i> Evden Eve Nakliyat
+                                </NavLink>
+                            </li>
+                            <li>
+                                <NavLink class="text-decoration-none text-light d-block w-100" href="/ilanlar/5" @onclick="MenuyuKapat">
+                                    <i class="bi bi-search me-2"></i> Şehirler Arası Nakliyat
+                                </NavLink>
+                            </li>
+                        </ul>
+                    }
+                </li>
+
+                <li class="nav-item dropdown-parent">
+                    <span class="nav-link text-light fw-semibold cursor-pointer" @onclick='() => AltMenuTetikle("tamir")'>
+                        Tamir <i class="bi bi-chevron-down small fs-7"></i>
+                    </span>
+                    @if (aktifMenu == "tamir")
+                    {
+                        <ul class="nav-dropdown-menu list-unstyled shadow-lg">
+                            <li>
+                                <NavLink class="text-decoration-none text-light d-block w-100" href="/ilanlar/7" @onclick="MenuyuKapat">
+                                    <i class="bi bi-search me-2"></i> Kombi Tamiri / Bakımı
+                                </NavLink>
+                            </li>
+                        </ul>
+                    }
+                </li>
+
+                <li class="nav-item">
+                    <NavLink class="nav-link text-light fw-semibold cursor-pointer" href="/ilanlar/2">Özel Ders</NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link text-light fw-semibold cursor-pointer" href="/ilanlar/3">Organizasyon</NavLink>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2">
+                <NavLink class="btn btn-link text-muted text-decoration-none small fw-bold me-2" href="/yardim">Yardım</NavLink>
+
+                @if (!GirisSrv.GirişYaptıMı)
+                {
+                    <a class="btn btn-outline-light fw-bold btn-sm rounded-3" href="/giris">Giriş Yap</a>
+                    <a class="btn btn-success fw-bold px-3 btn-sm rounded-3 text-white bg-success-btn" href="/kaydol">Kayıt Ol</a>
+                }
+                else
+                {
+                    <span class="text-light me-2 small fw-bold">
+                        <i class="bi bi-person-circle text-success me-1"></i> @GirisSrv.AdSoyad
+                        <span class="badge bg-secondary ms-1 small">@GirisSrv.Rol</span>
+                    </span>
+
+                    @if (GirisSrv.Rol == "Admin")
+                    {
+                        <a class="btn btn-warning fw-bold btn-sm rounded-3 px-2 text-dark me-1" href="/admin">
+                            <i class="bi bi-speedometer2"></i> Admin Paneli
+                        </a>
+                    }
+
+                    <button class="btn btn-outline-danger fw-bold btn-sm rounded-3 px-2" @onclick="CikisYap">
+                        <i class="bi bi-box-arrow-right"></i> Çıkış
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</nav>
+
+<style>
+    .bg-dark {
+        background-color: #111111 !important;
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .dropdown-parent {
+        position: relative;
+    }
+
+    .nav-dropdown-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 8px;
+        min-width: 230px;
+        z-index: 3000;
+        margin-top: 5px;
+        padding: 5px 0;
+    }
+
+        .nav-dropdown-menu li {
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 1px solid #252525;
+        }
+
+            .nav-dropdown-menu li a {
+                padding: 10px 15px;
+            }
+
+            .nav-dropdown-menu li:hover {
+                background-color: #198754;
+                color: white;
+            }
+</style>
+
+@code {
+    private string aktifMenu = "";
+
+    private void AltMenuTetikle(string menuAdi)
+    {
+        aktifMenu = aktifMenu == menuAdi ? "" : menuAdi;
+    }
+
+    private void MenuyuKapat()
+    {
+        aktifMenu = "";
+    }
+
+    protected override void OnInitialized() { GirisSrv.OnChange += StateHasChanged; }
+
+    private void CikisYap()
+    {
+        GirisSrv.AdSoyad = string.Empty;
+        GirisSrv.Rol = string.Empty;
+        GirisSrv.GirişYaptıMı = false;
+        StateHasChanged();
+        Navigation.NavigateTo("/");
+    }
+
+    public void Dispose() { GirisSrv.OnChange -= StateHasChanged; }
+}

@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37301.10
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArmutClone", "ArmutClone\ArmutClone.csproj", "{93497488-7C4C-4922-8D46-FFFEBF953E32}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArmutClone.API", "ArmutClone.API\ArmutClone.API.csproj", "{A467B052-C777-4684-A473-33C59301395F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{93497488-7C4C-4922-8D46-FFFEBF953E32}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{93497488-7C4C-4922-8D46-FFFEBF953E32}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{93497488-7C4C-4922-8D46-FFFEBF953E32}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{93497488-7C4C-4922-8D46-FFFEBF953E32}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A467B052-C777-4684-A473-33C59301395F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A467B052-C777-4684-A473-33C59301395F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A467B052-C777-4684-A473-33C59301395F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A467B052-C777-4684-A473-33C59301395F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {4FD55734-40B2-4D04-825C-A056ADDA49E2}
+	EndGlobalSection
+EndGlobal

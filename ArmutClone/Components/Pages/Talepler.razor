@@ -1,0 +1,174 @@
+﻿@page "/gelen-talepler"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+        <h2 class="fw-bold text-dark mb-0">
+            <i class="bi bi-briefcase-fill text-warning me-2"></i> Gelen Hizmet Talepleri Paneli
+        </h2>
+        <button class="btn btn-outline-secondary fw-bold shadow-sm" @onclick="AnaSayfayaDon">
+            <i class="bi bi-house-door-fill me-1"></i> Ana Sayfa
+        </button>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+        <p class="text-muted mb-0">Müşterilerden gelen güncel iş istekleri listesi.</p>
+        <a href="/admin/yeni-ilan-ekle" class="btn btn-success fw-bold rounded-3">
+            <i class="bi bi-plus-lg"></i> Yeni Hizmet İlanı Ekle
+        </a>
+    </div>
+    @if (gelenTalepler == null)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-warning" role="status"></div>
+            <p class="mt-2 text-muted">Talepler veritabanından çekiliyor usta...</p>
+        </div>
+    }
+    else if (!gelenTalepler.Any())
+    {
+        <div class="alert alert-info shadow-sm border-0 py-4" role="alert">
+            <h4 class="alert-heading fw-bold"><i class="bi bi-info-circle-fill me-2"></i>Henüz Gelen Talep Yok!</h4>
+            <p class="mb-0 small text-secondary">Müşteriler teklif formunu doldurduğunda istekler buraya canlı düşecek.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive shadow-sm rounded-3 overflow-hidden">
+            <table class="table table-hover align-middle bg-white mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col" class="ps-3">#ID</th>
+                        <th scope="col">Müşteri Bilgisi</th>
+                        <th scope="col">Hizmet Veren / İlan</th>
+                        <th scope="col">Talep Detayı</th>
+                        <th scope="col">Tarih</th>
+                        <th scope="col" class="text-center">Durum</th>
+                        <th scope="col" class="text-center">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var talep in gelenTalepler)
+                    {
+                        <tr>
+                            <td class="fw-bold text-secondary ps-3">@talep.Id</td>
+                            <td>
+                                <div class="fw-bold text-dark">@talep.MusteriAdSoyad</div>
+                                <div class="text-muted small"><i class="bi bi-telephone-fill me-1"></i> @talep.MusteriTelefon</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-warning text-dark fw-bold mb-1">@talep.HizmetIlan?.VerenKisiVeyaSirket</span>
+                                <div class="small text-muted text-truncate" style="max-width: 180px;">@talep.HizmetIlan?.Baslik</div>
+                            </td>
+                            <td>
+                                <p class="mb-0 small text-dark text-wrap" style="max-width: 250px;">
+                                    @talep.DetayliAciklama
+                                </p>
+                            </td>
+                            <td class="small text-muted">
+                                <i class="bi bi-calendar-check me-1"></i> @talep.TalepTarihi.ToString("dd.MM.yyyy")
+                            </td>
+                            <td class="text-center">
+                                @if (talep.DetayliAciklama.Contains("[ONAYLANDI]"))
+                                {
+                                    <span class="badge bg-primary px-2 py-1 shadow-sm"><i class="bi bi-check-all me-1"></i> Teklif Verildi</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success px-2 py-1 shadow-sm"><i class="bi bi-envelope-paper-fill me-1"></i> Yeni İstek</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group gap-1">
+                                    @if (!talep.DetayliAciklama.Contains("[ONAYLANDI]"))
+                                    {
+                                        <button class="btn btn-success btn-sm px-2" @onclick="() => TalepOnayla(talep)">
+                                            <i class="bi bi-check-lg"></i> Onayla
+                                        </button>
+                                    }
+                                    <button class="btn btn-outline-danger btn-sm px-2" @onclick="() => TalepSil(talep.Id)">
+                                        <i class="bi bi-trash3-fill"></i> Sil
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private List<TalepGörünüm>? gelenTalepler;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await TalepleriYukle();
+    }
+
+    private async Task TalepleriYukle()
+    {
+        try
+        {
+            gelenTalepler = await Http.GetFromJsonAsync<List<TalepGörünüm>>("http://localhost:5001/api/Talepler");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Hata: " + ex.Message);
+        }
+    }
+
+    private void AnaSayfayaDon() => Navigation.NavigateTo("/");
+
+    // API ONAYLAMA (PUT) MOTORU - Detay alanını günceller ve listeyi yeniler
+    private async Task TalepOnayla(TalepGörünüm talep)
+    {
+        try
+        {
+            var response = await Http.PutAsync($"http://localhost:5001/api/Talepler/{talep.Id}/onayla", null);
+            if (response.IsSuccessStatusCode)
+            {
+                await TalepleriYukle(); // Listeyi güncelleyip anlık değişimi görüyoruz usta
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Onaylama hatası usta: " + ex.Message);
+        }
+    }
+
+    // API SİLME (DELETE) MOTORU - Veriyi SQL'den siler
+    private async Task TalepSil(int talepId)
+    {
+        try
+        {
+            var response = await Http.DeleteAsync($"http://localhost:5001/api/Talepler/{talepId}");
+            if (response.IsSuccessStatusCode)
+            {
+                gelenTalepler = gelenTalepler?.Where(t => t.Id != talepId).ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Silme hatası usta: " + ex.Message);
+        }
+    }
+
+    public class TalepGörünüm
+    {
+        public int Id { get; set; }
+        public string MusteriAdSoyad { get; set; } = string.Empty;
+        public string MusteriTelefon { get; set; } = string.Empty;
+        public string DetayliAciklama { get; set; } = string.Empty;
+        public DateTime TalepTarihi { get; set; }
+        public HizmetIlanGörünüm? HizmetIlan { get; set; }
+    }
+
+    public class HizmetIlanGörünüm
+    {
+        public string Baslik { get; set; } = string.Empty;
+        public string VerenKisiVeyaSirket { get; set; } = string.Empty;
+    }
+}

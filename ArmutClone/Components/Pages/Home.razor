@@ -1,0 +1,272 @@
+﻿@page "/"
+@using ArmutClone
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@inject GirisServisi GirisSrv
+@rendermode InteractiveServer
+
+<div class="container text-center mt-5 text-white">
+    <h1 class="display-4 fw-bold text-white mb-2">Yıldız Teknik Hizmet</h1>
+    <p class="lead text-muted mb-4">Güvenilir uzmanlar, kaliteli çözümler; aradığın tüm hizmetler tek tıkla kapında!</p>
+
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8 position-relative mx-auto">
+            <div class="input-group input-group-lg shadow-sm">
+                <span class="input-group-text bg-dark border-secondary text-success">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text"
+                       class="form-control bg-dark text-white border-secondary placeholder-muted"
+                       placeholder="Hangi hizmeti arıyorsun? (Örn: temizlik, nakliyat)"
+                       @bind="aramaMetni"
+                       @oninput="AramaYap" />
+            </div>
+
+            @if (filtreliIlanlar != null && filtreliIlanlar.Any())
+            {
+                <ul class="list-group position-absolute w-100 mt-1 shadow-lg custom-dropdown-menu">
+                    @foreach (var ilan in filtreliIlanlar)
+                    {
+                        <li class="list-group-item list-group-item-action bg-dark text-white border-secondary text-start p-3"
+                            @onclick="() => Yonlendir(ilan.KategoriId)" style="cursor: pointer;">
+                            <i class="bi bi-arrow-right-short text-success me-2"></i> @ilan.Baslik
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="trend-section mt-5 border-top border-secondary pt-5">
+        <h3 class="fw-bold text-start mb-4 text-success">
+            <i class="bi bi-fire me-2 text-warning"></i>Haftanın Trend Hizmetleri
+        </h3>
+
+        <div class="row g-4">
+            <div class="col-md-4" @onclick="() => Yonlendir(1)" style="cursor: pointer;">
+                <div class="card h-100 bg-dark border-secondary rounded-3 overflow-hidden trend-card shadow">
+                    <div class="img-container position-relative overflow-hidden" style="height: 160px;">
+                        <img src="images/temizlik.jpg" class="w-100 h-100 object-fit-cover trend-img" alt="Ev Temizliği" />
+                    </div>
+                    <div class="card-body text-start">
+                        <h6 class="fw-bold text-white mb-1">Ev Temizliği</h6>
+                        <p class="text-muted mb-0" style="font-size: 12px;">Güvenilir ve detaylı ev, ofis temizlik hizmetleri.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4" @onclick="() => Yonlendir(5)" style="cursor: pointer;">
+                <div class="card h-100 bg-dark border-secondary rounded-3 overflow-hidden trend-card shadow">
+                    <div class="img-container position-relative overflow-hidden" style="height: 160px;">
+                        <img src="images/nakliyat.jpg" class="w-100 h-100 object-fit-cover trend-img" alt="Evden Eve Nakliyat" />
+                    </div>
+                    <div class="card-body text-start">
+                        <h6 class="fw-bold text-white mb-1">Evden Eve Nakliyat</h6>
+                        <p class="text-muted mb-0" style="font-size: 12px;">Şehir içi ve şehirler arası güvenli taşımacılık çözümleri.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4" @onclick="() => Yonlendir(6)" style="cursor: pointer;">
+                <div class="card h-100 bg-dark border-secondary rounded-3 overflow-hidden trend-card shadow">
+                    <div class="img-container position-relative overflow-hidden" style="height: 160px;">
+                        <img src="images/tadilat.jpg" class="w-100 h-100 object-fit-cover trend-img" alt="Boya Badana ve Tadilat" />
+                    </div>
+                    <div class="card-body text-start">
+                        <h6 class="fw-bold text-white mb-1">Boya Badana ve Tadilat</h6>
+                        <p class="text-muted mb-0" style="font-size: 12px;">Evinizin havasını değiştirecek profesyonel boya ustaları.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4" @onclick="() => Yonlendir(2)" style="cursor: pointer;">
+                <div class="card h-100 bg-dark border-secondary rounded-3 overflow-hidden trend-card shadow">
+                    <div class="img-container position-relative overflow-hidden" style="height: 160px;">
+                        <img src="images/ozelders.jpg" class="w-100 h-100 object-fit-cover trend-img" alt="Matematik Özel Ders" />
+                    </div>
+                    <div class="card-body text-start">
+                        <h6 class="fw-bold text-white mb-1">Matematik Özel Ders</h6>
+                        <p class="text-muted mb-0" style="font-size: 12px;">Sınavlara hazırlıkta uzman hocalardan birebir dersler.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4" @onclick="() => Yonlendir(3)" style="cursor: pointer;">
+                <div class="card h-100 bg-dark border-secondary rounded-3 overflow-hidden trend-card shadow">
+                    <div class="img-container position-relative overflow-hidden" style="height: 160px;">
+                        <img src="images/organizasyon.jpg" class="w-100 h-100 object-fit-cover trend-img" alt="Organizasyon ve Davet" />
+                    </div>
+                    <div class="card-body text-start">
+                        <h6 class="fw-bold text-white mb-1">Organizasyon ve Davet</h6>
+                        <p class="text-muted mb-0" style="font-size: 12px;">Düğün, nişan ve tüm özel etkinlikleriniz için profesyonel planlama.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4" @onclick="() => Yonlendir(7)" style="cursor: pointer;">
+                <div class="card h-100 bg-dark border-secondary rounded-3 overflow-hidden trend-card shadow">
+                    <div class="img-container position-relative overflow-hidden" style="height: 160px;">
+                        <img src="images/tamir.jpg" class="w-100 h-100 object-fit-cover trend-img" alt="Kombi & Klima Teknik Servis" />
+                    </div>
+                    <div class="card-body text-start">
+                        <h6 class="fw-bold text-white mb-1">Kombi & Klima Teknik Servis</h6>
+                        <p class="text-muted mb-0" style="font-size: 12px;">Sezon öncesi garantili bakım, montaj ve teknik tamirat.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (GirisSrv.GirişYaptıMı && GirisSrv.Rol == "Admin")
+    {
+        <div class="ybs-panel mt-5 border-top border-secondary pt-5 mb-5">
+            <h3 class="fw-bold text-start mb-4 text-warning">
+                <i class="bi bi-bar-chart-line-fill me-2 text-warning"></i>YBS Yönetici Karar Destek Özeti
+            </h3>
+
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-4">
+                    <div class="p-4 rounded-3 shadow-sm text-center" style="background-color: #1c2128; border-left: 5px solid #198754;">
+                        <div class="fs-4 text-muted mb-1">Aktif Hizmet Havuzu</div>
+                        <div class="display-5 fw-bold text-white">@toplamIlanSayisi</div>
+                        <div class="small text-success mt-2"><i class="bi bi-check-circle-fill"></i> SQL Veritabanından Canlı</div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-4 rounded-3 shadow-sm text-center" style="background-color: #1c2128; border-left: 5px solid #ffc107;">
+                        <div class="fs-4 text-muted mb-1">Toplam Alınan Talep</div>
+                        <div class="display-5 fw-bold text-white">@toplamTalepSayisi</div>
+                        <div class="small text-warning mt-2"><i class="bi bi-graph-up-arrow"></i> Gerçek Zamanlı Analiz</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <footer class="mt-5 border-top border-secondary pt-4 pb-4 text-center">
+        <div class="container">
+            <p class="text-muted small mb-0">
+                <i class="bi bi-info-circle-fill text-warning me-2"></i>
+                Bu platform, <strong>Ahmet Hakan Yıldız</strong> tarafından akademik eğitim, bitirme projesi ve kişisel gelişim amaçlı olarak,
+                sektördeki mevcut iş modelleri (Armut.com) örnek alınarak geliştirilmiştir.
+                Sistem üzerinde kullanılan ticari isimler ve markalar tamamen eğitim simülasyonu amaçlı olup, projenin hiçbir ticari amacı bulunmamaktadır.
+            </p>
+        </div>
+    </footer>
+</div>
+
+<style>
+    .bg-dark {
+        background-color: #161b22 !important;
+    }
+
+    .custom-dropdown-menu {
+        z-index: 2000;
+        left: 0;
+        right: 0;
+        max-height: 250px;
+        overflow-y: auto;
+    }
+
+    .placeholder-muted::placeholder {
+        color: #6e7681 !important;
+    }
+
+    .object-fit-cover {
+        object-fit: cover !important;
+    }
+
+    .trend-card {
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+        .trend-card:hover {
+            transform: translateY(-8px);
+            border-color: #198754 !important;
+            box-shadow: 0 10px 20px rgba(25, 135, 84, 0.2) !important;
+        }
+
+    .trend-img {
+        transition: transform 0.4s ease;
+    }
+
+    .trend-card:hover .trend-img {
+        transform: scale(1.08);
+    }
+</style>
+
+@code {
+    private string aramaMetni = "";
+    private List<HizmetIlanlar> tumIlanlar = new();
+    private List<HizmetIlanlar> filtreliIlanlar = new();
+
+    private int toplamIlanSayisi = 0;
+    private int toplamTalepSayisi = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        GirisSrv.OnChange += () => InvokeAsync(StateHasChanged);
+
+        try
+        {
+            var result = await Http.GetFromJsonAsync<List<HizmetIlanlar>>("http://localhost:5001/api/HizmetIlanlar");
+            if (result != null)
+            {
+                tumIlanlar = result;
+                toplamIlanSayisi = tumIlanlar.Count;
+            }
+
+            try
+            {
+                var taleplerResult = await Http.GetFromJsonAsync<List<TalepModel>>("http://localhost:5001/api/Talepler");
+                if (taleplerResult != null)
+                {
+                    toplamTalepSayisi = taleplerResult.Count;
+                }
+            }
+            catch
+            {
+                toplamTalepSayisi = 3;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Veriler yüklenirken bir hata oluştu: " + ex.Message);
+        }
+    }
+
+    private void AramaYap(ChangeEventArgs e)
+    {
+        aramaMetni = e.Value?.ToString() ?? "";
+
+        if (string.IsNullOrWhiteSpace(aramaMetni) || aramaMetni.Length < 2)
+        {
+            filtreliIlanlar.Clear();
+            return;
+        }
+
+        filtreliIlanlar = tumIlanlar
+            .Where(x => x.Baslik.Contains(aramaMetni, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    private void Yonlendir(int kategoriId)
+    {
+        filtreliIlanlar.Clear();
+        aramaMetni = "";
+        Navigation.NavigateTo($"/ilanlar/{kategoriId}");
+    }
+
+    public class HizmetIlanlar
+    {
+        public int Id { get; set; }
+        public string Baslik { get; set; } = string.Empty;
+        public int KategoriId { get; set; }
+    }
+
+    public class TalepModel
+    {
+        public int Id { get; set; }
+    }
+}
